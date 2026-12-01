@@ -62,9 +62,13 @@
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Identity.Client" Version="4.92.0" />
-		<PackageReference Include="Microsoft.Identity.Client.Desktop" Version="4.92.0" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
+	</ItemGroup>
+
+	<!-- Windows only: MSAL embedded browser (WebView2). Android/iOS/Mac must not reference it. -->
+	<ItemGroup Condition="$(TargetFramework.Contains('-windows'))">
+		<PackageReference Include="Microsoft.Identity.Client.Desktop" Version="4.92.0" />
 	</ItemGroup>
 
 </Project>

@@ -1,5 +1,8 @@
 using Microsoft.Identity.Client;
-using Microsoft.Identity.Client.Desktop;
+#if WINDOWS
+using Microsoft.Identity.Client.Desktop;   // Windows-only package (see csproj)
+#endif
+
 namespace MyEmploylog.Services;
 
 public record UserInfo(string Name, string Email);
@@ -68,13 +71,13 @@ public class AuthService
                 request = request.WithParentActivityOrWindow(
                     Microsoft.Maui.ApplicationModel.Platform.CurrentActivity);
 #elif WINDOWS
-request = request.WithUseEmbeddedWebView(true);
+                request = request.WithUseEmbeddedWebView(true);
 
-var window = Application.Current?.Windows.FirstOrDefault()?.Handler?.PlatformView
-    as Microsoft.UI.Xaml.Window;
-if (window is not null)
-    request = request.WithParentActivityOrWindow(
-        WinRT.Interop.WindowNative.GetWindowHandle(window));
+                var window = Application.Current?.Windows.FirstOrDefault()?.Handler?.PlatformView
+                    as Microsoft.UI.Xaml.Window;
+                if (window is not null)
+                    request = request.WithParentActivityOrWindow(
+                        WinRT.Interop.WindowNative.GetWindowHandle(window));
 #endif
                 result = await request.ExecuteAsync();
             }
