@@ -13,17 +13,13 @@ public class CebApiService
         Timeout = TimeSpan.FromSeconds(30),
     };
 
-    /// <summary>
-    /// The service's user name for a signed-in Microsoft account:
-    /// sam.hotel@ceb.mu  ->  SAM.HOTEL
-    /// </summary>
     public static string ToServiceUser(string email) =>
         email.Split('@')[0].ToUpperInvariant();
 
     /// <summary>GET api/getuser2?puser=... and return the raw JSON.</summary>
     public async Task<string> GetUserJsonAsync(string puser)
     {
-        var path = $"api/getuser2?puser={Uri.EscapeDataString(puser)}";
+        var path = $"api/getusr2?puser={Uri.EscapeDataString(puser)}";
         using var response = await _http.GetAsync(path);
         var body = await response.Content.ReadAsStringAsync();
 
