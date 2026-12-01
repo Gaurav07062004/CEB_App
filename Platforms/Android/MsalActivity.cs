@@ -11,6 +11,7 @@ namespace MyEmploylog;
     Categories = new[] { Intent.CategoryBrowsable, Intent.CategoryDefault },
     DataHost = "auth",
     DataScheme = "msal" + AppConfig.ClientId)]
+    
 public class MsalActivity : BrowserTabActivity
 {
 }
