@@ -17,6 +17,12 @@ public class AuthService
 
     readonly IPublicClientApplication _pca;
 
+    /// <summary>The signed-in user, or null.</summary>
+    public UserInfo? CurrentUser { get; private set; }
+
+    /// <summary>True after the user pressed Sign out (so the app doesn't sign in again by itself).</summary>
+    public bool SignedOutByUser { get; private set; }
+
     public AuthService()
     {
         var builder = PublicClientApplicationBuilder.Create(AppConfig.ClientId)
@@ -90,12 +96,16 @@ public class AuthService
 
         var email = result.Account.Username;
         var name = result.ClaimsPrincipal?.FindFirst("name")?.Value ?? email;
-        return new UserInfo(name, email);
+        CurrentUser = new UserInfo(name, email);
+        SignedOutByUser = false;
+        return CurrentUser;
     }
 
     public async Task SignOutAsync()
     {
         foreach (var account in await _pca.GetAccountsAsync())
             await _pca.RemoveAsync(account);
+        CurrentUser = null;
+        SignedOutByUser = true;
     }
 }
