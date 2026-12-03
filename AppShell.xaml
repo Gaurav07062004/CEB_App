@@ -4,7 +4,12 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:pages="clr-namespace:MyEmploylog.Pages"
-    Shell.FlyoutBehavior="Disabled">
+    Shell.FlyoutBehavior="Disabled"
+    Shell.NavBarIsVisible="False">
 
-    <ShellContent ContentTemplate="{DataTemplate pages:WelcomePage}" />
+    <!-- 1. Sign in with Microsoft -->
+    <ShellContent Route="welcome" ContentTemplate="{DataTemplate pages:WelcomePage}" />
+
+    <!-- 2. After sign-in: leave quota from the web service -->
+    <ShellContent Route="leaves" ContentTemplate="{DataTemplate pages:LeaveQuotaPage}" />
 </Shell>

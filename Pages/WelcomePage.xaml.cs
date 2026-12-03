@@ -14,10 +14,15 @@ public partial class WelcomePage : ContentPage
         _auth = auth;
     }
 
-    // App opens: connect to Microsoft straight away
+    // App opens: connect to Microsoft straight away (but not right after Sign out)
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        if (_auth.SignedOutByUser)
+        {
+            Show(signIn: true);
+            return;
+        }
         await SignInAsync();
     }
 
@@ -27,6 +32,7 @@ public partial class WelcomePage : ContentPage
     {
         if (_busy) return;
         _busy = true;
+        ErrorLabel.IsVisible = false;
         Show(busy: true);
 
         try
@@ -38,9 +44,8 @@ public partial class WelcomePage : ContentPage
                 return;
             }
 
-            NameLabel.Text = user.Name;
-            EmailLabel.Text = user.Email;
-            Show(welcome: true);
+            // Signed in: go to the leave quota page
+            await Shell.Current.GoToAsync("//leaves");
         }
         catch (MsalException ex)
         {
@@ -54,18 +59,10 @@ public partial class WelcomePage : ContentPage
         }
     }
 
-    async void OnSignOutClicked(object? sender, EventArgs e)
-    {
-        await _auth.SignOutAsync();
-        ErrorLabel.IsVisible = false;
-        Show(signIn: true);
-    }
-
-    void Show(bool busy = false, bool welcome = false, bool signIn = false)
+    void Show(bool busy = false, bool signIn = false)
     {
         Busy.IsVisible = busy;
         Busy.IsRunning = busy;
-        WelcomePanel.IsVisible = welcome;
         SignInPanel.IsVisible = signIn;
     }
 }
