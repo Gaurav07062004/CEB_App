@@ -9,9 +9,6 @@ public static class AppConfig
     // Must match ApplicationId in MyEmploylog.csproj (used for the iOS redirect URI)
     public const string BundleId = "mu.ceb.myemploylog";
 
-    // CEB PMS utility web service (REST)
-    public const string ApiBaseUrl = "https://ceblfweb.ceb.mu/pmsutil/";
-
     // Leave quota web service (ASMX, JSON). Full address of the .asmx page,
     // without "/getEmpLvsQta" or "?op=...". Keep it out of git like the IDs above.
     // Example: "https://server.ceb.mu/path/Service.asmx"
