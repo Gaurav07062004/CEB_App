@@ -10,5 +10,5 @@ public static class AppConfig
     public const string BundleId = "mu.ceb.myemploylog";
 
     // CEB PMS utility web service (REST)
-    public const string ApiBaseUrl = "https://ceblfweb.ceb.mu/pmsutil/";
+    public const string ApiBaseUrl = "https://ceblfweb.ceb.mu/lvutil/webservice1.asmx";
 }
