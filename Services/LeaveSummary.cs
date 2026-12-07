@@ -52,9 +52,7 @@ public class LeaveSummary
         string.Concat(EmployeeName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
             .Take(2).Select(w => char.ToUpperInvariant(w[0]))) is { Length: > 0 } i ? i : "?";
 
-    public string SubtitleText => string.Join("  ·  ",
-        new[] { Email, EmployeeId is null ? null : $"Emp. No. {EmployeeId}" }
-            .Where(s => !string.IsNullOrWhiteSpace(s)));
+    public string SubtitleText => Email ?? "";
     public bool HasSubtitle => SubtitleText.Length > 0;
 
     public bool HasCategories => Categories.Count > 0;

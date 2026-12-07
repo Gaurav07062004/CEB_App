@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Leave quota page: top bar, employee number fallback, status messages.
+    Leave quota page: top bar and status messages.
     The leave display itself is Views/LeaveSummaryView.xaml.
     Colours, sizes and texts: Resources/Styles/AppTheme.xaml.
 -->
@@ -26,7 +26,6 @@
                     Text="{StaticResource RefreshButtonText}"
                     Style="{StaticResource SecondaryButton}"
                     VerticalOptions="Center"
-                    IsVisible="False"
                     Clicked="OnLoadClicked" />
                 <Button
                     Grid.Column="2"
@@ -35,22 +34,6 @@
                     VerticalOptions="Center"
                     Clicked="OnSignOutClicked" />
             </Grid>
-
-            <!-- Employee number: only when it can't be found automatically -->
-            <VerticalStackLayout x:Name="EmployeeSection" Spacing="{StaticResource SectionSpacing}">
-                <Label Text="{StaticResource EmployeeIdLabel}" Style="{StaticResource MutedText}" />
-                <Entry
-                    x:Name="EmployeeIdEntry"
-                    Style="{StaticResource InputField}"
-                    Placeholder="{StaticResource EmployeeIdPlaceholder}"
-                    Keyboard="Numeric"
-                    ReturnType="Go"
-                    Completed="OnLoadClicked" />
-                <Button
-                    Text="{StaticResource LoadButtonText}"
-                    Style="{StaticResource PrimaryButton}"
-                    Clicked="OnLoadClicked" />
-            </VerticalStackLayout>
 
             <!-- Status -->
             <ActivityIndicator x:Name="Busy" Style="{StaticResource Spinner}" IsVisible="False" />
