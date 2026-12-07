@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+﻿<?xml version="1.0" encoding="UTF-8" ?>
 <?xaml-comp compile="true" ?>
 <!--
     AppTheme.xaml: the ONE file to customise how the app looks and what it says.
@@ -26,6 +26,18 @@
     <Color x:Key="MutedTextDark">#9CA3AF</Color>
     <Color x:Key="ErrorColor">#C62828</Color>
 
+    <!-- Leave display: banner gradient and one colour per leave type (used in turn) -->
+    <Color x:Key="HeroGradientStart">#0B5CAD</Color>
+    <Color x:Key="HeroGradientEnd">#1B8FD6</Color>
+    <Color x:Key="OnHero">#FFFFFF</Color>
+    <Color x:Key="OnHeroMuted">#D4E6F8</Color>
+    <Color x:Key="LeaveAccent1">#1B8FD6</Color>
+    <Color x:Key="LeaveAccent2">#2E9E6A</Color>
+    <Color x:Key="LeaveAccent3">#E08A1E</Color>
+    <Color x:Key="LeaveAccent4">#8E5BD8</Color>
+    <Color x:Key="LeaveAccent5">#D64B6A</Color>
+    <Color x:Key="LeaveAccent6">#1FA5A0</Color>
+
     <!-- ========== 2. Sizes and spacing ========== -->
     <Thickness x:Key="PagePadding">24</Thickness>
     <x:Double x:Key="SectionSpacing">16</x:Double>
@@ -47,6 +59,12 @@
     <x:String x:Key="LoadButtonText">Show my leave</x:String>
     <x:String x:Key="RefreshButtonText">Refresh</x:String>
     <x:String x:Key="LeavesEmptyText">No leave quota found for this employee number.</x:String>
+    <x:String x:Key="TotalAvailableLabel">Total available</x:String>
+    <x:String x:Key="EntitledLabel">Entitled</x:String>
+    <x:String x:Key="UsedLabel">Used</x:String>
+    <x:String x:Key="AvailableLabel">available</x:String>
+    <x:String x:Key="LeaveCategoriesTitle">By leave type</x:String>
+    <x:String x:Key="OtherDetailsTitle">Other details</x:String>
 
     <!-- ========== 4. Styles used by the pages ========== -->
     <Style x:Key="PageStyle" TargetType="ContentPage">
@@ -123,6 +141,76 @@
     <Style x:Key="FieldName" TargetType="Label" BasedOn="{StaticResource MutedText}" />
     <Style x:Key="FieldValue" TargetType="Label" BasedOn="{StaticResource BodyText}">
         <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="HorizontalTextAlignment" Value="End" />
+    </Style>
+
+    <!-- ===== Leave display (Views/LeaveSummaryView.xaml) ===== -->
+    <Style x:Key="SectionTitle" TargetType="Label" BasedOn="{StaticResource SubtitleText}">
+        <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
+
+    <Style x:Key="HeroCard" TargetType="Border">
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+        <Setter Property="Padding" Value="22" />
+        <Setter Property="Background">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="{StaticResource HeroGradientStart}" Offset="0" />
+                    <GradientStop Color="{StaticResource HeroGradientEnd}" Offset="1" />
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Avatar" TargetType="Border">
+        <Setter Property="WidthRequest" Value="56" />
+        <Setter Property="HeightRequest" Value="56" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="Stroke" Value="{StaticResource OnHeroMuted}" />
+        <Setter Property="StrokeShape" Value="Ellipse" />
+        <Setter Property="BackgroundColor" Value="#33FFFFFF" />
+    </Style>
+    <Style x:Key="AvatarText" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="TextColor" Value="{StaticResource OnHero}" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="HeroName" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="TextColor" Value="{StaticResource OnHero}" />
+    </Style>
+    <Style x:Key="HeroSubtitle" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="{StaticResource SmallFontSize}" />
+        <Setter Property="TextColor" Value="{StaticResource OnHeroMuted}" />
+    </Style>
+    <Style x:Key="HeroNumber" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="44" />
+        <Setter Property="TextColor" Value="{StaticResource OnHero}" />
+    </Style>
+    <Style x:Key="HeroStat" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="TextColor" Value="{StaticResource OnHero}" />
+    </Style>
+
+    <Style x:Key="CategoryCard" TargetType="Border" BasedOn="{StaticResource Card}">
+        <Setter Property="Padding" Value="14,16" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+    </Style>
+    <Style x:Key="CategoryTitle" TargetType="Label" BasedOn="{StaticResource BodyText}">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="16" />
+    </Style>
+    <Style x:Key="CategoryNumber" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="30" />
         <Setter Property="HorizontalTextAlignment" Value="End" />
     </Style>
 

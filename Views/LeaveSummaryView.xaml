@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    LeaveSummaryView.xaml: how the leave quota is displayed.
+    Edit the layout here; colours, sizes and texts are in Resources/Styles/AppTheme.xaml.
+    Data comes from Services/LeaveSummary.cs (field names: Services/LeaveFields.cs).
+-->
+<ContentView
+    x:Class="MyEmploylog.Views.LeaveSummaryView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:svc="clr-namespace:MyEmploylog.Services"
+    x:DataType="svc:LeaveSummary">
+
+    <VerticalStackLayout Spacing="{StaticResource SectionSpacing}">
+
+        <!-- ===== 1. Person (shown once) + overall totals ===== -->
+        <Border Style="{StaticResource HeroCard}">
+            <VerticalStackLayout Spacing="20">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                    <Border Style="{StaticResource Avatar}">
+                        <Label Text="{Binding Initials}" Style="{StaticResource AvatarText}" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="{Binding EmployeeName}" Style="{StaticResource HeroName}" />
+                        <Label Text="{Binding SubtitleText}" Style="{StaticResource HeroSubtitle}" IsVisible="{Binding HasSubtitle}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="24" IsVisible="{Binding HasCategories}">
+                    <VerticalStackLayout>
+                        <HorizontalStackLayout Spacing="6">
+                            <Label Text="{Binding TotalBalanceText}" Style="{StaticResource HeroNumber}" />
+                            <Label Text="{Binding UnitText}" Style="{StaticResource HeroSubtitle}" VerticalOptions="End" Margin="0,0,0,8" />
+                        </HorizontalStackLayout>
+                        <Label Text="{StaticResource TotalAvailableLabel}" Style="{StaticResource HeroSubtitle}" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="End">
+                        <Label Text="{Binding TotalEntitledText}" Style="{StaticResource HeroStat}" />
+                        <Label Text="{StaticResource EntitledLabel}" Style="{StaticResource HeroSubtitle}" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="2" VerticalOptions="End">
+                        <Label Text="{Binding TotalUsedText}" Style="{StaticResource HeroStat}" />
+                        <Label Text="{StaticResource UsedLabel}" Style="{StaticResource HeroSubtitle}" />
+                    </VerticalStackLayout>
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- ===== 2. One card per leave type ===== -->
+        <Label Text="{StaticResource LeaveCategoriesTitle}" Style="{StaticResource SectionTitle}" IsVisible="{Binding HasCategories}" />
+        <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Categories}">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="svc:LeaveCategory">
+                    <Border Style="{StaticResource CategoryCard}">
+                        <Grid ColumnDefinitions="6,*,Auto" ColumnSpacing="14">
+                            <!-- coloured strip -->
+                            <Border BackgroundColor="{Binding Accent}" StrokeThickness="0" StrokeShape="RoundRectangle 3" />
+
+                            <VerticalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                                <Label Text="{Binding Type}" Style="{StaticResource CategoryTitle}" />
+                                <ProgressBar Progress="{Binding UsedFraction}" ProgressColor="{Binding Accent}" IsVisible="{Binding HasProgress}" />
+                                <Label Text="{Binding DetailText}" Style="{StaticResource MutedText}" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="2" VerticalOptions="Center">
+                                <Label Text="{Binding BalanceText}" Style="{StaticResource CategoryNumber}" TextColor="{Binding Accent}" />
+                                <Label Text="{StaticResource AvailableLabel}" Style="{StaticResource MutedText}" HorizontalTextAlignment="End" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </VerticalStackLayout>
+
+        <!-- ===== 3. Rows without a recognised leave type (see Services/LeaveFields.cs) ===== -->
+        <Label Text="{StaticResource OtherDetailsTitle}" Style="{StaticResource SectionTitle}" IsVisible="{Binding HasUnmapped}" />
+        <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding UnmappedRecords}">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="svc:LeaveRecord">
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Fields}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="svc:LeaveField">
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                        <Label Text="{Binding Name}" Style="{StaticResource FieldName}" />
+                                        <Label Grid.Column="1" Text="{Binding Value}" Style="{StaticResource FieldValue}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+</ContentView>

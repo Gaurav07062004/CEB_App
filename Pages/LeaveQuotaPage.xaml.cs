@@ -26,9 +26,6 @@ public partial class LeaveQuotaPage : ContentPage
     {
         base.OnAppearing();
 
-        NameLabel.Text = _auth.CurrentUser?.Name;
-        EmailLabel.Text = _auth.CurrentUser?.Email;
-
         // 1. Server identifies the user itself (AppConfig.LeaveServiceScope set)
         if (LeaveQuotaService.UsesSignedInUser)
         {
@@ -81,7 +78,7 @@ public partial class LeaveQuotaPage : ContentPage
         Busy.IsVisible = Busy.IsRunning = true;
         ErrorLabel.IsVisible = false;
         EmptyLabel.IsVisible = false;
-        BindableLayout.SetItemsSource(RecordsList, null);
+        Summary.Clear();
 
         try
         {
@@ -96,8 +93,10 @@ public partial class LeaveQuotaPage : ContentPage
                 if (_accountEmployeeId is null)
                     Preferences.Set(EmployeeIdKey, employeeId);
             }
-            BindableLayout.SetItemsSource(RecordsList, records);
-            EmptyLabel.IsVisible = records.Count == 0;
+            if (records.Count == 0)
+                EmptyLabel.IsVisible = true;
+            else
+                Summary.Show(LeaveSummary.Build(records, _auth.CurrentUser, automatic ? null : employeeId));
         }
         catch (LeaveServiceException ex)
         {
@@ -115,7 +114,7 @@ public partial class LeaveQuotaPage : ContentPage
         await _auth.SignOutAsync();
         _accountEmployeeId = null;               // next user may be someone else
         _lookedUp = false;
-        BindableLayout.SetItemsSource(RecordsList, null);
+        Summary.Clear();
         await Shell.Current.GoToAsync("//welcome");
     }
 
