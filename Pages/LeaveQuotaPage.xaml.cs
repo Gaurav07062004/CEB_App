@@ -24,6 +24,16 @@ public partial class LeaveQuotaPage : ContentPage
         NameLabel.Text = _auth.CurrentUser?.Name;
         EmailLabel.Text = _auth.CurrentUser?.Email;
 
+        var automatic = LeaveQuotaService.UsesSignedInUser;
+        EmployeeSection.IsVisible = !automatic;
+        RefreshButton.IsVisible = automatic;
+
+        if (automatic)
+        {
+            await LoadAsync();                   // server knows who you are
+            return;
+        }
+
         // Use the employee number saved last time, if any
         EmployeeIdEntry.Text = Preferences.Get(EmployeeIdKey, "");
         if (!string.IsNullOrWhiteSpace(EmployeeIdEntry.Text))
@@ -34,9 +44,10 @@ public partial class LeaveQuotaPage : ContentPage
 
     async Task LoadAsync()
     {
+        var automatic = LeaveQuotaService.UsesSignedInUser;
         var employeeId = EmployeeIdEntry.Text?.Trim() ?? "";
         if (_loading) return;
-        if (employeeId.Length == 0)
+        if (!automatic && employeeId.Length == 0)
         {
             ShowError("Please enter your employee number.");
             return;
@@ -50,8 +61,16 @@ public partial class LeaveQuotaPage : ContentPage
 
         try
         {
-            var records = await _leaves.GetLeaveQuotaAsync(employeeId);
-            Preferences.Set(EmployeeIdKey, employeeId);
+            IReadOnlyList<LeaveRecord> records;
+            if (automatic)
+            {
+                records = await _leaves.GetMyLeaveQuotaAsync();
+            }
+            else
+            {
+                records = await _leaves.GetLeaveQuotaAsync(employeeId);
+                Preferences.Set(EmployeeIdKey, employeeId);
+            }
             BindableLayout.SetItemsSource(RecordsList, records);
             EmptyLabel.IsVisible = records.Count == 0;
         }

@@ -29,18 +29,30 @@
 
             <Label Text="{StaticResource LeavesTitle}" Style="{StaticResource TitleText}" />
 
-            <!-- Employee number sent to the web service as "empid" -->
-            <Label Text="{StaticResource EmployeeIdLabel}" Style="{StaticResource MutedText}" />
-            <Entry
-                x:Name="EmployeeIdEntry"
-                Style="{StaticResource InputField}"
-                Placeholder="{StaticResource EmployeeIdPlaceholder}"
-                Keyboard="Numeric"
-                ReturnType="Go"
-                Completed="OnLoadClicked" />
+            <!-- Employee number sent to the web service as "empid".
+                 Hidden when AppConfig.LeaveServiceScope is set (server finds the number itself). -->
+            <VerticalStackLayout x:Name="EmployeeSection" Spacing="{StaticResource SectionSpacing}">
+                <Label Text="{StaticResource EmployeeIdLabel}" Style="{StaticResource MutedText}" />
+                <Entry
+                    x:Name="EmployeeIdEntry"
+                    Style="{StaticResource InputField}"
+                    Placeholder="{StaticResource EmployeeIdPlaceholder}"
+                    Keyboard="Numeric"
+                    ReturnType="Go"
+                    Completed="OnLoadClicked" />
+                <Button
+                    Text="{StaticResource LoadButtonText}"
+                    Style="{StaticResource PrimaryButton}"
+                    Clicked="OnLoadClicked" />
+            </VerticalStackLayout>
+
+            <!-- Shown instead when the server identifies the user -->
             <Button
-                Text="{StaticResource LoadButtonText}"
-                Style="{StaticResource PrimaryButton}"
+                x:Name="RefreshButton"
+                Text="{StaticResource RefreshButtonText}"
+                Style="{StaticResource SecondaryButton}"
+                HorizontalOptions="Start"
+                IsVisible="False"
                 Clicked="OnLoadClicked" />
 
             <!-- Status -->

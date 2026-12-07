@@ -19,7 +19,10 @@ public static class MauiProgram
 
         builder.Services.AddSingleton<AuthService>();
         builder.Services.AddSingleton<LeaveQuotaService>();
+<<<<<<< HEAD
         // builder.Services.AddSingleton<CebApiService>();
+=======
+>>>>>>> 0cc6e3748b48c9d74c043d313ed05dadd031a62c
         builder.Services.AddTransient<WelcomePage>();
         builder.Services.AddTransient<LeaveQuotaPage>();
 
