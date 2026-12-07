@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <?xaml-comp compile="true" ?>
 <!--
     AppTheme.xaml: the ONE file to customise how the app looks and what it says.
@@ -45,6 +45,7 @@
     <x:String x:Key="EmployeeIdLabel">Employee number</x:String>
     <x:String x:Key="EmployeeIdPlaceholder">e.g. 00012345</x:String>
     <x:String x:Key="LoadButtonText">Show my leave</x:String>
+    <x:String x:Key="RefreshButtonText">Refresh</x:String>
     <x:String x:Key="LeavesEmptyText">No leave quota found for this employee number.</x:String>
 
     <!-- ========== 4. Styles used by the pages ========== -->

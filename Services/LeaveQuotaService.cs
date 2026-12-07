@@ -1,5 +1,7 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using Microsoft.Identity.Client;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -15,20 +17,27 @@ public record LeaveRecord(IReadOnlyList<LeaveField> Fields);
 public class LeaveServiceException(string message, Exception? inner = null) : Exception(message, inner);
 
 /// <summary>
-/// Calls the ASMX web service method getEmpLvsQta the same way the web page does:
-///   POST {LeaveServiceUrl}/getEmpLvsQta
-///   Content-Type: application/json
-///   { "empid": "&lt;employee number&gt;" }
-/// and reads the reply { "d": [ {...}, {...} ] }.
+/// Calls the ASMX leave web service (JSON), and reads the reply { "d": [ {...}, {...} ] }.
+///
+/// Two modes, chosen by AppConfig.LeaveServiceScope:
+///  - empty:  POST {LeaveServiceUrl}/getEmpLvsQta  { "empid": "..." }   (employee number typed in)
+///  - filled: POST {LeaveServiceUrl}/getMyLvsQta   { }  + Authorization: Bearer &lt;token&gt;
+///            (the server finds the signed-in user's employee number itself)
 /// </summary>
 public class LeaveQuotaService
 {
-    const string Operation = "getEmpLvsQta";
+    const string ByEmployeeIdOperation = "getEmpLvsQta";
+    const string ForSignedInUserOperation = "getMyLvsQta";
 
     readonly HttpClient _http;
+    readonly AuthService _auth;
 
-    public LeaveQuotaService()
+    /// <summary>True when the server identifies the user from their Microsoft sign-in.</summary>
+    public static bool UsesSignedInUser => !string.IsNullOrWhiteSpace(AppConfig.LeaveServiceScope);
+
+    public LeaveQuotaService(AuthService auth)
     {
+        _auth = auth;
         var handler = new HttpClientHandler
         {
 #if WINDOWS
@@ -39,17 +48,42 @@ public class LeaveQuotaService
         _http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(30) };
     }
 
-    public async Task<IReadOnlyList<LeaveRecord>> GetLeaveQuotaAsync(string employeeId)
+    /// <summary>Leave quota of the signed-in user (server works out the employee number).</summary>
+    public async Task<IReadOnlyList<LeaveRecord>> GetMyLeaveQuotaAsync()
+    {
+        string token;
+        try
+        {
+            token = await _auth.GetAccessTokenAsync(AppConfig.LeaveServiceScope);
+        }
+        catch (MsalException ex)
+        {
+            throw new LeaveServiceException($"Could not get permission for the leave service: {ex.Message}", ex);
+        }
+        return await PostAsync(ForSignedInUserOperation, new { }, token);
+    }
+
+    /// <summary>Leave quota for a typed-in employee number.</summary>
+    public Task<IReadOnlyList<LeaveRecord>> GetLeaveQuotaAsync(string employeeId) =>
+        PostAsync(ByEmployeeIdOperation, new { empid = employeeId }, token: null);
+
+    async Task<IReadOnlyList<LeaveRecord>> PostAsync(string operation, object payload, string? token)
     {
         if (string.IsNullOrWhiteSpace(AppConfig.LeaveServiceUrl))
             throw new LeaveServiceException("The leave service address is not set (AppConfig.LeaveServiceUrl).");
 
-        var url = $"{AppConfig.LeaveServiceUrl.TrimEnd('/')}/{Operation}";
+        var url = $"{AppConfig.LeaveServiceUrl.TrimEnd('/')}/{operation}";
+        using var request = new HttpRequestMessage(HttpMethod.Post, url)
+        {
+            Content = JsonContent.Create(payload),
+        };
+        if (token is not null)
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
         HttpResponseMessage response;
         try
         {
-            response = await _http.PostAsJsonAsync(url, new { empid = employeeId });
+            response = await _http.SendAsync(request);
         }
         catch (TaskCanceledException ex)
         {
@@ -68,6 +102,13 @@ public class LeaveQuotaService
                 throw new LeaveServiceException(
                     "The leave service refused access (" + (int)response.StatusCode + "). " +
                     "It may only accept CEB Windows accounts.");
+
+            // ASMX answers "Unknown web method" when the method doesn't exist yet
+            if (response.StatusCode == HttpStatusCode.NotFound
+                || body.Contains("Unknown web method", StringComparison.OrdinalIgnoreCase))
+                throw new LeaveServiceException(
+                    $"The leave service has no '{operation}' method yet. Ask the service owners to add it, " +
+                    "or clear AppConfig.LeaveServiceScope to use the employee number instead.");
 
             if (!response.IsSuccessStatusCode)
                 throw new LeaveServiceException($"The leave service returned an error ({(int)response.StatusCode}).");

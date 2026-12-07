@@ -71,20 +71,8 @@ public class AuthService
         {
             try
             {
-                var request = _pca.AcquireTokenInteractive(Scopes)
-                    .WithPrompt(Prompt.SelectAccount);
-#if ANDROID
-                request = request.WithParentActivityOrWindow(
-                    Microsoft.Maui.ApplicationModel.Platform.CurrentActivity);
-#elif WINDOWS
-                request = request.WithUseEmbeddedWebView(true);
-
-                var window = Application.Current?.Windows.FirstOrDefault()?.Handler?.PlatformView
-                    as Microsoft.UI.Xaml.Window;
-                if (window is not null)
-                    request = request.WithParentActivityOrWindow(
-                        WinRT.Interop.WindowNative.GetWindowHandle(window));
-#endif
+                var request = ForThisPlatform(_pca.AcquireTokenInteractive(Scopes)
+                    .WithPrompt(Prompt.SelectAccount));
                 result = await request.ExecuteAsync();
             }
             catch (MsalClientException ex)
@@ -99,6 +87,45 @@ public class AuthService
         CurrentUser = new UserInfo(name, email);
         SignedOutByUser = false;
         return CurrentUser;
+    }
+
+    /// <summary>
+    /// Access token for another API (e.g. the leave service), for the signed-in user.
+    /// Silent normally; the first time Microsoft may ask the user to accept the permission.
+    /// </summary>
+    public async Task<string> GetAccessTokenAsync(string scope)
+    {
+        string[] scopes = [scope];
+        var account = (await _pca.GetAccountsAsync()).FirstOrDefault()
+            ?? throw new MsalUiRequiredException("not_signed_in", "Please sign in first.");
+
+        try
+        {
+            return (await _pca.AcquireTokenSilent(scopes, account).ExecuteAsync()).AccessToken;
+        }
+        catch (MsalUiRequiredException)
+        {
+            var request = ForThisPlatform(_pca.AcquireTokenInteractive(scopes).WithAccount(account));
+            return (await request.ExecuteAsync()).AccessToken;
+        }
+    }
+
+    // Platform-specific settings for the Microsoft sign-in screen
+    static AcquireTokenInteractiveParameterBuilder ForThisPlatform(AcquireTokenInteractiveParameterBuilder request)
+    {
+#if ANDROID
+        request = request.WithParentActivityOrWindow(
+            Microsoft.Maui.ApplicationModel.Platform.CurrentActivity);
+#elif WINDOWS
+        request = request.WithUseEmbeddedWebView(true);
+
+        var window = Application.Current?.Windows.FirstOrDefault()?.Handler?.PlatformView
+            as Microsoft.UI.Xaml.Window;
+        if (window is not null)
+            request = request.WithParentActivityOrWindow(
+                WinRT.Interop.WindowNative.GetWindowHandle(window));
+#endif
+        return request;
     }
 
     public async Task SignOutAsync()
