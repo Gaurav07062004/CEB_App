@@ -19,4 +19,11 @@ public static class AppConfig
     //   Filled -> the app calls getMyLvsQta with the user's Microsoft token; the server
     //             works out the employee number itself and the number box disappears.
     public const string LeaveServiceScope = "";
+
+    // Where the employee number (pernr) is kept in the user's Microsoft (Entra) account.
+    // Check with Graph Explorer: GET https://graph.microsoft.com/v1.0/me?$select=employeeId,onPremisesExtensionAttributes
+    //   "employeeId"                      -> the employeeId field
+    //   "extensionAttribute1" ... "15"    -> one of onPremisesExtensionAttributes
+    //   ""                                -> don't look it up; the user types it in
+    public const string EmployeeIdField = "employeeId";
 }
