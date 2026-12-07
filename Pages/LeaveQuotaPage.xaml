@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Leave quota page. Colours, sizes and texts live in Resources/Styles/AppTheme.xaml -->
+<!--
+    Leave quota page: top bar, employee number fallback, status messages.
+    The leave display itself is Views/LeaveSummaryView.xaml.
+    Colours, sizes and texts: Resources/Styles/AppTheme.xaml.
+-->
 <ContentPage
     x:Class="MyEmploylog.Pages.LeaveQuotaPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:svc="clr-namespace:MyEmploylog.Services"
+    xmlns:views="clr-namespace:MyEmploylog.Views"
     Style="{StaticResource PageStyle}"
     Shell.NavBarIsVisible="False">
 
@@ -13,24 +17,26 @@
             Style="{StaticResource ContentStack}"
             Padding="{StaticResource PagePadding}">
 
-            <!-- Header: who is signed in + Sign out -->
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <VerticalStackLayout VerticalOptions="Center">
-                    <Label x:Name="NameLabel" Style="{StaticResource SubtitleText}" />
-                    <Label x:Name="EmailLabel" Style="{StaticResource MutedText}" />
-                </VerticalStackLayout>
+            <!-- Top bar -->
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <Label Text="{StaticResource LeavesTitle}" Style="{StaticResource TitleText}" VerticalOptions="Center" />
                 <Button
+                    x:Name="RefreshButton"
                     Grid.Column="1"
+                    Text="{StaticResource RefreshButtonText}"
+                    Style="{StaticResource SecondaryButton}"
+                    VerticalOptions="Center"
+                    IsVisible="False"
+                    Clicked="OnLoadClicked" />
+                <Button
+                    Grid.Column="2"
                     Text="{StaticResource SignOutButtonText}"
                     Style="{StaticResource SecondaryButton}"
                     VerticalOptions="Center"
                     Clicked="OnSignOutClicked" />
             </Grid>
 
-            <Label Text="{StaticResource LeavesTitle}" Style="{StaticResource TitleText}" />
-
-            <!-- Employee number sent to the web service as "empid".
-                 Hidden when AppConfig.LeaveServiceScope is set (server finds the number itself). -->
+            <!-- Employee number: only when it can't be found automatically -->
             <VerticalStackLayout x:Name="EmployeeSection" Spacing="{StaticResource SectionSpacing}">
                 <Label Text="{StaticResource EmployeeIdLabel}" Style="{StaticResource MutedText}" />
                 <Entry
@@ -46,15 +52,6 @@
                     Clicked="OnLoadClicked" />
             </VerticalStackLayout>
 
-            <!-- Shown instead when the server identifies the user -->
-            <Button
-                x:Name="RefreshButton"
-                Text="{StaticResource RefreshButtonText}"
-                Style="{StaticResource SecondaryButton}"
-                HorizontalOptions="Start"
-                IsVisible="False"
-                Clicked="OnLoadClicked" />
-
             <!-- Status -->
             <ActivityIndicator x:Name="Busy" Style="{StaticResource Spinner}" IsVisible="False" />
             <Label x:Name="ErrorLabel" Style="{StaticResource ErrorText}" IsVisible="False" />
@@ -64,25 +61,8 @@
                 Style="{StaticResource MutedText}"
                 IsVisible="False" />
 
-            <!-- One card per leave quota row returned by getEmpLvsQta -->
-            <VerticalStackLayout x:Name="RecordsList" Spacing="12">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="svc:LeaveRecord">
-                        <Border Style="{StaticResource Card}">
-                            <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Fields}">
-                                <BindableLayout.ItemTemplate>
-                                    <DataTemplate x:DataType="svc:LeaveField">
-                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                                            <Label Text="{Binding Name}" Style="{StaticResource FieldName}" />
-                                            <Label Grid.Column="1" Text="{Binding Value}" Style="{StaticResource FieldValue}" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </BindableLayout.ItemTemplate>
-                            </VerticalStackLayout>
-                        </Border>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </VerticalStackLayout>
+            <!-- The leave display (edit in Views/LeaveSummaryView.xaml) -->
+            <views:LeaveSummaryView x:Name="Summary" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

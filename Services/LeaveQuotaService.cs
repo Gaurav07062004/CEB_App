@@ -8,7 +8,8 @@ using System.Text.RegularExpressions;
 namespace MyEmploylog.Services;
 
 /// <summary>One "Field: value" pair of a leave quota row.</summary>
-public record LeaveField(string Name, string Value);
+/// <summary>One field of a leave row: display name, value, and the raw key from the service.</summary>
+public record LeaveField(string Name, string Value, string Key);
 
 /// <summary>One row returned by getEmpLvsQta.</summary>
 public record LeaveRecord(IReadOnlyList<LeaveField> Fields);
@@ -139,7 +140,7 @@ public class LeaveQuotaService
         {
             var text = d.GetString() ?? "";
             if (!text.TrimStart().StartsWith('[') && !text.TrimStart().StartsWith('{'))
-                return [new LeaveRecord([new LeaveField("Result", text)])];
+                return [new LeaveRecord([new LeaveField("Result", text, "Result")])];
             using var innerDoc = JsonDocument.Parse(text);
             return ToRecords(innerDoc.RootElement);
         }
@@ -153,7 +154,7 @@ public class LeaveQuotaService
             .Where(row => row.ValueKind == JsonValueKind.Object)
             .Select(row => new LeaveRecord(row.EnumerateObject()
                 .Where(p => p.Name != "__type")              // ASMX adds the .NET type name
-                .Select(p => new LeaveField(Pretty(p.Name), ValueText(p.Value)))
+                .Select(p => new LeaveField(Pretty(p.Name), ValueText(p.Value), p.Name))
                 .ToList()))
             .ToList();
     }
