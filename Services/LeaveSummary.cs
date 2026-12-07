@@ -9,11 +9,17 @@ public class LeaveCategory
     public double? Entitled { get; init; }
     public double? Used { get; init; }
     public double? Balance { get; init; }
+    public DateTime? StartDate { get; init; }
+    public DateTime? EndDate { get; init; }
 
     /// <summary>Colour of the card; set by the view from AppTheme (LeaveAccent1..6).</summary>
     public Color Accent { get; set; } = Colors.SteelBlue;
 
     public string BalanceText => LeaveSummary.Format(Balance);
+
+    public bool HasValidity => StartDate is not null || EndDate is not null;
+    public string ValidityText =>
+        $"Valid {LeaveSummary.FormatDate(StartDate)} – {LeaveSummary.FormatDate(EndDate)}";
     public bool HasProgress => Entitled > 0 && Used is not null;
     public double UsedFraction => HasProgress ? Math.Clamp(Used!.Value / Entitled!.Value, 0, 1) : 0;
 
@@ -37,6 +43,8 @@ public class LeaveSummary
     public required string EmployeeName { get; init; }
     public string? Email { get; init; }
     public string? EmployeeId { get; init; }
+    public string? Position { get; init; }
+    public bool HasPosition => !string.IsNullOrWhiteSpace(Position);
     public required IReadOnlyList<LeaveCategory> Categories { get; init; }
     public required IReadOnlyList<LeaveRecord> UnmappedRecords { get; init; }
 
@@ -66,12 +74,17 @@ public class LeaveSummary
     public static string Format(double? value) =>
         value is null ? "–" : value.Value.ToString("0.##", CultureInfo.CurrentCulture);
 
+    public static string FormatDate(DateTime? value) =>
+        value is null ? "?" : value.Value.ToString("d MMM yyyy", CultureInfo.CurrentCulture);
+
     /// <summary>Groups the service rows by leave type using the names in LeaveFields.</summary>
     public static LeaveSummary Build(IReadOnlyList<LeaveRecord> records, UserInfo? user, string? employeeId)
     {
-        var name = records.Select(r => Find(r, LeaveFields.EmployeeName))
-                       .FirstOrDefault(v => !string.IsNullOrWhiteSpace(v))?.Trim()
-                   ?? user?.Name ?? "";
+        string? First(string[] names) => records.Select(r => Find(r, names))
+            .FirstOrDefault(v => !string.IsNullOrWhiteSpace(v))?.Trim();
+
+        var name = First(LeaveFields.EmployeeName) ?? user?.Name ?? "";
+        var persNo = First(LeaveFields.PersonnelNumber) ?? employeeId;
 
         var typed = new List<(string Type, LeaveRecord Row)>();
         var unmapped = new List<LeaveRecord>();
@@ -91,7 +104,14 @@ public class LeaveSummary
                 var used = Sum(rows, LeaveFields.Used);
                 var balance = Sum(rows, LeaveFields.Balance)
                               ?? (entitled is not null ? entitled - (used ?? 0) : null);
-                return new LeaveCategory { Type = g.Key, Entitled = entitled, Used = used, Balance = balance };
+                var starts = rows.Select(r => ParseDate(Find(r, LeaveFields.StartDate))).OfType<DateTime>().ToList();
+                var ends = rows.Select(r => ParseDate(Find(r, LeaveFields.EndDate))).OfType<DateTime>().ToList();
+                return new LeaveCategory
+                {
+                    Type = g.Key, Entitled = entitled, Used = used, Balance = balance,
+                    StartDate = starts.Count > 0 ? starts.Min() : null,
+                    EndDate = ends.Count > 0 ? ends.Max() : null,
+                };
             })
             .OrderByDescending(c => c.Balance ?? 0)
             .ToList();
@@ -100,7 +120,8 @@ public class LeaveSummary
         {
             EmployeeName = name,
             Email = user?.Email,
-            EmployeeId = string.IsNullOrWhiteSpace(employeeId) ? null : employeeId,
+            EmployeeId = string.IsNullOrWhiteSpace(persNo) ? null : persNo,
+            Position = First(LeaveFields.Position),
             Categories = categories,
             UnmappedRecords = unmapped,
         };
@@ -127,6 +148,27 @@ public class LeaveSummary
             if (ParseNumber(Find(row, names)) is double v)
                 total = (total ?? 0) + v;
         return total;
+    }
+
+    // Handles "2026-01-01", "01/01/2026", "20260101" and ASMX's "/Date(1735689600000)/"
+    static DateTime? ParseDate(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        text = text.Trim();
+
+        if (text.StartsWith("/Date(") && text.EndsWith(")/"))
+        {
+            var inner = text[6..^2];
+            var cut = inner.IndexOfAny(['+', '-'], 1);
+            if (long.TryParse(cut > 0 ? inner[..cut] : inner, out var ms))
+                return DateTimeOffset.FromUnixTimeMilliseconds(ms).LocalDateTime.Date;
+        }
+        if (text.Length == 8 && DateTime.TryParseExact(text, "yyyyMMdd", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out var sap))
+            return sap;
+        if (DateTime.TryParse(text, CultureInfo.CurrentCulture, DateTimeStyles.None, out var d)) return d.Date;
+        if (DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out d)) return d.Date;
+        return null;
     }
 
     static double? ParseNumber(string? text)

@@ -22,6 +22,7 @@
                     </Border>
                     <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
                         <Label Text="{Binding EmployeeName}" Style="{StaticResource HeroName}" />
+                        <Label Text="{Binding Position}" Style="{StaticResource HeroPosition}" IsVisible="{Binding HasPosition}" />
                         <Label Text="{Binding SubtitleText}" Style="{StaticResource HeroSubtitle}" IsVisible="{Binding HasSubtitle}" />
                     </VerticalStackLayout>
                 </Grid>
@@ -60,6 +61,7 @@
                                 <Label Text="{Binding Type}" Style="{StaticResource CategoryTitle}" />
                                 <ProgressBar Progress="{Binding UsedFraction}" ProgressColor="{Binding Accent}" IsVisible="{Binding HasProgress}" />
                                 <Label Text="{Binding DetailText}" Style="{StaticResource MutedText}" />
+                                <Label Text="{Binding ValidityText}" Style="{StaticResource MutedText}" IsVisible="{Binding HasValidity}" />
                             </VerticalStackLayout>
 
                             <VerticalStackLayout Grid.Column="2" VerticalOptions="Center">

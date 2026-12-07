@@ -184,6 +184,11 @@
         <Setter Property="FontSize" Value="22" />
         <Setter Property="TextColor" Value="{StaticResource OnHero}" />
     </Style>
+    <Style x:Key="HeroPosition" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
+        <Setter Property="TextColor" Value="{StaticResource OnHero}" />
+    </Style>
     <Style x:Key="HeroSubtitle" TargetType="Label">
         <Setter Property="FontFamily" Value="OpenSansRegular" />
         <Setter Property="FontSize" Value="{StaticResource SmallFontSize}" />
