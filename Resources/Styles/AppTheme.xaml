@@ -54,11 +54,8 @@
     <x:String x:Key="SignInButtonText">Sign in with Microsoft</x:String>
     <x:String x:Key="SignOutButtonText">Sign out</x:String>
     <x:String x:Key="LeavesTitle">My leave quota</x:String>
-    <x:String x:Key="EmployeeIdLabel">Employee number</x:String>
-    <x:String x:Key="EmployeeIdPlaceholder">e.g. 00012345</x:String>
-    <x:String x:Key="LoadButtonText">Show my leave</x:String>
     <x:String x:Key="RefreshButtonText">Refresh</x:String>
-    <x:String x:Key="LeavesEmptyText">No leave quota found for this employee number.</x:String>
+    <x:String x:Key="LeavesEmptyText">No leave quota found.</x:String>
     <x:String x:Key="TotalAvailableLabel">Total available</x:String>
     <x:String x:Key="EntitledLabel">Entitled</x:String>
     <x:String x:Key="UsedLabel">Used</x:String>
