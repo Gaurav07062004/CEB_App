@@ -4,17 +4,22 @@ namespace MyEmploylog.Pages;
 
 public partial class LeaveQuotaPage : ContentPage
 {
-    const string EmployeeIdKey = "EmployeeId";   // remembered on the device
+    const string EmployeeIdKey = "EmployeeId";   // typed-in number, remembered on the device
 
     readonly AuthService _auth;
     readonly LeaveQuotaService _leaves;
+    readonly EmployeeIdService _employeeIds;
+
+    string? _accountEmployeeId;                  // read from the Microsoft account, if any
+    bool _lookedUp;
     bool _loading;
 
-    public LeaveQuotaPage(AuthService auth, LeaveQuotaService leaves)
+    public LeaveQuotaPage(AuthService auth, LeaveQuotaService leaves, EmployeeIdService employeeIds)
     {
         InitializeComponent();
         _auth = auth;
         _leaves = leaves;
+        _employeeIds = employeeIds;
     }
 
     protected override async void OnAppearing()
@@ -24,17 +29,33 @@ public partial class LeaveQuotaPage : ContentPage
         NameLabel.Text = _auth.CurrentUser?.Name;
         EmailLabel.Text = _auth.CurrentUser?.Email;
 
-        var automatic = LeaveQuotaService.UsesSignedInUser;
-        EmployeeSection.IsVisible = !automatic;
-        RefreshButton.IsVisible = automatic;
-
-        if (automatic)
+        // 1. Server identifies the user itself (AppConfig.LeaveServiceScope set)
+        if (LeaveQuotaService.UsesSignedInUser)
         {
-            await LoadAsync();                   // server knows who you are
+            ShowNumberBox(false);
+            await LoadAsync();
             return;
         }
 
-        // Use the employee number saved last time, if any
+        // 2. Employee number from the user's Microsoft account (AppConfig.EmployeeIdField)
+        if (!_lookedUp)
+        {
+            ShowNumberBox(false);
+            Busy.IsVisible = Busy.IsRunning = true;
+            _accountEmployeeId = await _employeeIds.GetEmployeeIdAsync();
+            Busy.IsVisible = Busy.IsRunning = false;
+            _lookedUp = true;
+        }
+
+        if (_accountEmployeeId is not null)
+        {
+            ShowNumberBox(false);
+            await LoadAsync();
+            return;
+        }
+
+        // 3. Fallback: the user types it (remembered from last time)
+        ShowNumberBox(true);
         EmployeeIdEntry.Text = Preferences.Get(EmployeeIdKey, "");
         if (!string.IsNullOrWhiteSpace(EmployeeIdEntry.Text))
             await LoadAsync();
@@ -44,9 +65,12 @@ public partial class LeaveQuotaPage : ContentPage
 
     async Task LoadAsync()
     {
-        var automatic = LeaveQuotaService.UsesSignedInUser;
-        var employeeId = EmployeeIdEntry.Text?.Trim() ?? "";
         if (_loading) return;
+
+        var automatic = LeaveQuotaService.UsesSignedInUser;
+        var typed = EmployeeIdEntry.Text?.Trim() ?? "";
+        var employeeId = _accountEmployeeId ?? typed;
+
         if (!automatic && employeeId.Length == 0)
         {
             ShowError("Please enter your employee number.");
@@ -69,7 +93,8 @@ public partial class LeaveQuotaPage : ContentPage
             else
             {
                 records = await _leaves.GetLeaveQuotaAsync(employeeId);
-                Preferences.Set(EmployeeIdKey, employeeId);
+                if (_accountEmployeeId is null)
+                    Preferences.Set(EmployeeIdKey, employeeId);
             }
             BindableLayout.SetItemsSource(RecordsList, records);
             EmptyLabel.IsVisible = records.Count == 0;
@@ -88,8 +113,17 @@ public partial class LeaveQuotaPage : ContentPage
     async void OnSignOutClicked(object? sender, EventArgs e)
     {
         await _auth.SignOutAsync();
+        _accountEmployeeId = null;               // next user may be someone else
+        _lookedUp = false;
         BindableLayout.SetItemsSource(RecordsList, null);
         await Shell.Current.GoToAsync("//welcome");
+    }
+
+    // Number box (typed-in) vs Refresh button (number known automatically)
+    void ShowNumberBox(bool show)
+    {
+        EmployeeSection.IsVisible = show;
+        RefreshButton.IsVisible = !show;
     }
 
     void ShowError(string message)

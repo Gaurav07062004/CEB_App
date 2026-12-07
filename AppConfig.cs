@@ -13,4 +13,11 @@ public static class AppConfig
     public const string LeaveServiceUrl = "https://ceblfweb.ceb.mu/lvutil/webservice1.asmx";
 
     public const string LeaveServiceScope = "";
+
+    // Where the employee number (pernr) is kept in the user's Microsoft (Entra) account.
+    // Check with Graph Explorer: GET https://graph.microsoft.com/v1.0/me?$select=employeeId,onPremisesExtensionAttributes
+    //   "employeeId"                      -> the employeeId field
+    //   "extensionAttribute1" ... "15"    -> one of onPremisesExtensionAttributes
+    //   ""                                -> don't look it up; the user types it in
+    public const string EmployeeIdField = "employeeId";
 }
