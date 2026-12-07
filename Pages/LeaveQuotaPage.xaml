@@ -46,6 +46,9 @@
 
             <!-- The leave display (edit in Views/LeaveSummaryView.xaml) -->
             <views:LeaveSummaryView x:Name="Summary" />
+
+            <!-- Google Maps frame (edit in Views/MapFrameView.xaml; size in AppTheme.xaml) -->
+            <views:MapFrameView />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

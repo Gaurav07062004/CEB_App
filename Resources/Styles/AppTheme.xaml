@@ -48,6 +48,10 @@
     <x:Double x:Key="ButtonHeight">48</x:Double>
     <x:Double x:Key="ContentMaxWidth">520</x:Double>
 
+    <!-- Google Maps frame (Views/MapFrameView.xaml) -->
+    <x:Double x:Key="MapFrameHeight">300</x:Double>   <!-- height in pixels -->
+    <x:Double x:Key="MapFrameWidth">-1</x:Double>     <!-- width in pixels; -1 = full width of the page -->
+
     <!-- ========== 3. Texts shown in the app ========== -->
     <x:String x:Key="AppName">MyEmploylog</x:String>
     <x:String x:Key="SignInSubtitle">Sign in with your CEB Microsoft account to continue.</x:String>
@@ -61,6 +65,7 @@
     <x:String x:Key="UsedLabel">Used</x:String>
     <x:String x:Key="AvailableLabel">available</x:String>
     <x:String x:Key="LeaveCategoriesTitle">By leave type</x:String>
+    <x:String x:Key="MapTitle">Location</x:String>
     <x:String x:Key="OtherDetailsTitle">Other details</x:String>
 
     <!-- ========== 4. Styles used by the pages ========== -->
@@ -214,6 +219,12 @@
         <Setter Property="FontFamily" Value="OpenSansSemibold" />
         <Setter Property="FontSize" Value="30" />
         <Setter Property="HorizontalTextAlignment" Value="End" />
+    </Style>
+
+    <!-- Google Maps frame: rounded border around the map -->
+    <Style x:Key="MapFrame" TargetType="Border" BasedOn="{StaticResource Card}">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
     </Style>
 
     <Style x:Key="Spinner" TargetType="ActivityIndicator">
