@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Leave details: the dates taken for one leave type (getLeavesBySubty).
+    Opened by tapping a card on the leave page.
+    Colours, sizes and texts: Resources/Styles/AppTheme.xaml.
+-->
+<ContentPage
+    x:Class="MyEmploylog.Pages.LeaveDetailsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:svc="clr-namespace:MyEmploylog.Services"
+    Style="{StaticResource PageStyle}"
+    Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout
+            Style="{StaticResource ContentStack}"
+            Padding="{StaticResource PagePadding}">
+
+            <Button
+                Text="{StaticResource BackButtonText}"
+                Style="{StaticResource SecondaryButton}"
+                HorizontalOptions="Start"
+                Clicked="OnBackClicked" />
+
+            <!-- Header in the card's colour: type, code and totals -->
+            <Border x:Name="Header" Style="{StaticResource DetailHeader}">
+                <VerticalStackLayout Spacing="4">
+                    <Label x:Name="TypeLabel" Style="{StaticResource HeroName}" />
+                    <Label x:Name="CodeLabel" Style="{StaticResource HeroSubtitle}" />
+
+                    <Grid ColumnDefinitions="*,*,*" Margin="0,16,0,0">
+                        <VerticalStackLayout>
+                            <Label x:Name="AvailableValue" Style="{StaticResource HeroStat}" />
+                            <Label Text="{StaticResource AvailableHeading}" Style="{StaticResource HeroSubtitle}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label x:Name="UsedValue" Style="{StaticResource HeroStat}" />
+                            <Label Text="{StaticResource UsedLabel}" Style="{StaticResource HeroSubtitle}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2">
+                            <Label x:Name="EntitledValue" Style="{StaticResource HeroStat}" />
+                            <Label Text="{StaticResource EntitledLabel}" Style="{StaticResource HeroSubtitle}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{StaticResource LeaveTakenTitle}" Style="{StaticResource SectionTitle}" />
+            <Label x:Name="CountLabel" Style="{StaticResource MutedText}" IsVisible="False" />
+
+            <ActivityIndicator x:Name="Busy" Style="{StaticResource Spinner}" IsVisible="False" />
+            <Label x:Name="ErrorLabel" Style="{StaticResource ErrorText}" IsVisible="False" />
+            <Label x:Name="EmptyLabel" Style="{StaticResource MutedText}" IsVisible="False" />
+
+            <!-- One row per leave taken, most recent first -->
+            <VerticalStackLayout x:Name="LeaveList" Spacing="10">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="svc:LeaveTaken">
+                        <Border Style="{StaticResource CategoryCard}">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                                    <Label Text="{Binding DateText}" Style="{StaticResource CategoryTitle}" />
+                                    <Label Text="{Binding RecordedText}" Style="{StaticResource MutedText}" IsVisible="{Binding HasRecorded}" />
+                                </VerticalStackLayout>
+                                <Border Grid.Column="1" Style="{StaticResource Chip}" VerticalOptions="Center">
+                                    <Label Text="{Binding DurationText}" Style="{StaticResource ChipText}" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

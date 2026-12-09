@@ -12,6 +12,10 @@ public class LeaveCategory
     public DateTime? StartDate { get; init; }
     public DateTime? EndDate { get; init; }
 
+    /// <summary>Absence type used to fetch the dates taken (see LeaveFields.QuotaToSubty).</summary>
+    public string? Subty { get; init; }
+    public bool HasDetails => !string.IsNullOrEmpty(Subty);
+
     /// <summary>Colour of the card; set by the view from AppTheme (LeaveAccent1..6).</summary>
     public Color Accent { get; set; } = Colors.SteelBlue;
 
@@ -107,6 +111,7 @@ public class LeaveSummary
                 return new LeaveCategory
                 {
                     Type = g.Key, Entitled = entitled, Used = used, Balance = balance,
+                    Subty = LeaveDetails.SubtyFor(g.Key),
                     StartDate = starts.Count > 0 ? starts.Min() : null,
                     EndDate = ends.Count > 0 ? ends.Max() : null,
                 };
@@ -128,7 +133,7 @@ public class LeaveSummary
     static string Normalize(string key) =>
         new string(key.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
 
-    static string? Find(LeaveRecord row, string[] names)
+    internal static string? Find(LeaveRecord row, string[] names)
     {
         foreach (var name in names)
         {
@@ -149,7 +154,7 @@ public class LeaveSummary
     }
 
     // Handles "2026-01-01", "01/01/2026", "20260101" and ASMX's "/Date(1735689600000)/"
-    static DateTime? ParseDate(string? text)
+    internal static DateTime? ParseDate(string? text)
     {
         if (string.IsNullOrWhiteSpace(text)) return null;
         text = text.Trim();

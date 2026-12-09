@@ -9,6 +9,18 @@ public partial class LeaveSummaryView : ContentView
     static readonly string[] AccentKeys =
         ["LeaveAccent1", "LeaveAccent2", "LeaveAccent3", "LeaveAccent4", "LeaveAccent5", "LeaveAccent6"];
 
+    /// <summary>Raised when the user taps a leave type card.</summary>
+    public event EventHandler<LeaveCategory>? CategorySelected;
+
+    /// <summary>The summary currently shown, if any.</summary>
+    public LeaveSummary? Current => BindingContext as LeaveSummary;
+
+    void OnCategoryTapped(object? sender, TappedEventArgs e)
+    {
+        if ((sender as BindableObject)?.BindingContext is LeaveCategory category)
+            CategorySelected?.Invoke(this, category);
+    }
+
     public LeaveSummaryView()
     {
         InitializeComponent();

@@ -37,6 +37,8 @@
     <Color x:Key="LeaveAccent4">#8E5BD8</Color>
     <Color x:Key="LeaveAccent5">#D64B6A</Color>
     <Color x:Key="LeaveAccent6">#1FA5A0</Color>
+    <Color x:Key="ChipBackgroundLight">#EAF2FB</Color>
+    <Color x:Key="ChipBackgroundDark">#22303F</Color>
 
     <!-- ========== 2. Sizes and spacing ========== -->
     <Thickness x:Key="PagePadding">24</Thickness>
@@ -66,6 +68,9 @@
     <x:String x:Key="AvailableLabel">available</x:String>
     <x:String x:Key="LeaveCategoriesTitle">By leave type</x:String>
     <x:String x:Key="MapTitle">Location</x:String>
+    <x:String x:Key="BackButtonText">‹  Back</x:String>
+    <x:String x:Key="LeaveTakenTitle">Dates taken</x:String>
+    <x:String x:Key="AvailableHeading">Available</x:String>
     <x:String x:Key="OtherDetailsTitle">Other details</x:String>
 
     <!-- ========== 4. Styles used by the pages ========== -->
@@ -219,6 +224,34 @@
         <Setter Property="FontFamily" Value="OpenSansSemibold" />
         <Setter Property="FontSize" Value="30" />
         <Setter Property="HorizontalTextAlignment" Value="End" />
+    </Style>
+
+    <!-- "›" at the right of each leave card (cards are tappable) -->
+    <Style x:Key="CardChevron" TargetType="Label">
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedTextLight}, Dark={StaticResource MutedTextDark}}" />
+    </Style>
+
+    <!-- ===== Leave details page (Pages/LeaveDetailsPage.xaml) ===== -->
+    <!-- Header: background colour is the tapped card's colour (set in code) -->
+    <Style x:Key="DetailHeader" TargetType="Border">
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+        <Setter Property="Padding" Value="22" />
+    </Style>
+
+    <!-- Pill on the right of each date: "3 days" or "09:00 – 12:00" -->
+    <Style x:Key="Chip" TargetType="Border">
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ChipBackgroundLight}, Dark={StaticResource ChipBackgroundDark}}" />
+    </Style>
+    <Style x:Key="ChipText" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="{StaticResource SmallFontSize}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BrandPrimary}, Dark={StaticResource BrandPrimaryDark}}" />
     </Style>
 
     <!-- Google Maps frame: rounded border around the map -->

@@ -36,4 +36,33 @@ public static class LeaveFields
 
     /// <summary>Unit shown after the numbers.</summary>
     public static string Unit = "days";
+
+    // ================= Leave details (getLeavesBySubty) =================
+
+    /// <summary>
+    /// Which SUBTY (absence type) belongs to each quota card.
+    /// Rules are checked in order; the first whose text appears in the quota name wins
+    /// (not case-sensitive). An empty SUBTY means "no details for this quota".
+    /// Known SUBTYs: CASU, VACA, SICK, CASV, PATR.
+    /// </summary>
+    public static readonly (string QuotaContains, string Subty)[] QuotaToSubty =
+    [
+        ("banked", ""),          // Banked Sick / Banked Vacation: no absence type linked yet
+        ("casual", "CASU"),      // Casual leave quota
+        ("vacation", "VACA"),    // Vacation leave quota
+        ("sick", "SICK"),        // Sick leave quota
+        ("paternity", "PATR"),   // guess: PATR = paternity leave; change if wrong
+        // ("...", "CASV"),      // CASV: add the quota name it belongs to once known
+    ];
+
+    /// <summary>Parameter names getLeavesBySubty expects (see the "?op=getLeavesBySubty" page).</summary>
+    public static string DetailsEmployeeIdParam = "empid";
+    public static string DetailsSubtyParam = "subty";
+
+    /// <summary>Fields of each item returned by getLeavesBySubty.</summary>
+    public static readonly string[] LeaveStart = ["begda"];
+    public static readonly string[] LeaveEnd = ["endda"];
+    public static readonly string[] LeaveStartTime = ["beguz1", "beguz"];
+    public static readonly string[] LeaveEndTime = ["enduz1", "enduz"];
+    public static readonly string[] LeaveRecordedOn = ["aedtm"];
 }

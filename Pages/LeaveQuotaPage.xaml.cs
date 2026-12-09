@@ -17,6 +17,18 @@ public partial class LeaveQuotaPage : ContentPage
         _auth = auth;
         _leaves = leaves;
         _employeeIds = employeeIds;
+        Summary.CategorySelected += OnCategorySelected;
+    }
+
+    // Tap on a leave card: show the dates taken for that quota
+    async void OnCategorySelected(object? sender, LeaveCategory category)
+    {
+        var employeeId = Summary.Current?.EmployeeId ?? _employeeId ?? "";
+        await Shell.Current.GoToAsync(LeaveDetailsPage.Route, new Dictionary<string, object>
+        {
+            ["category"] = category,
+            ["employeeId"] = employeeId,
+        });
     }
 
     protected override async void OnAppearing()

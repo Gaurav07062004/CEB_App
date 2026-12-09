@@ -53,7 +53,11 @@
             <BindableLayout.ItemTemplate>
                 <DataTemplate x:DataType="svc:LeaveCategory">
                     <Border Style="{StaticResource CategoryCard}">
-                        <Grid ColumnDefinitions="6,*,Auto" ColumnSpacing="14">
+                        <!-- tap a card to see the dates taken -->
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnCategoryTapped" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="6,*,Auto,Auto" ColumnSpacing="14">
                             <!-- coloured strip -->
                             <Border BackgroundColor="{Binding Accent}" StrokeThickness="0" StrokeShape="RoundRectangle 3" />
 
@@ -68,6 +72,8 @@
                                 <Label Text="{Binding BalanceText}" Style="{StaticResource CategoryNumber}" TextColor="{Binding Accent}" />
                                 <Label Text="{StaticResource AvailableLabel}" Style="{StaticResource MutedText}" HorizontalTextAlignment="End" />
                             </VerticalStackLayout>
+
+                            <Label Grid.Column="3" Text="›" Style="{StaticResource CardChevron}" />
                         </Grid>
                     </Border>
                 </DataTemplate>

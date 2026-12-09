@@ -29,6 +29,7 @@ public class LeaveQuotaService
 {
     const string ByEmployeeIdOperation = "getEmpLvsQta";
     const string ForSignedInUserOperation = "getMyLvsQta";
+    const string LeavesBySubtyOperation = "getLeavesBySubty";
 
     readonly HttpClient _http;
     readonly AuthService _auth;
@@ -67,6 +68,14 @@ public class LeaveQuotaService
     /// <summary>Leave quota for a typed-in employee number.</summary>
     public Task<IReadOnlyList<LeaveRecord>> GetLeaveQuotaAsync(string employeeId) =>
         PostAsync(ByEmployeeIdOperation, new { empid = employeeId }, token: null);
+
+    /// <summary>Leaves taken by an employee for one absence type (SUBTY).</summary>
+    public Task<IReadOnlyList<LeaveRecord>> GetLeavesBySubtyAsync(string employeeId, string subty) =>
+        PostAsync(LeavesBySubtyOperation, new Dictionary<string, string>
+        {
+            [LeaveFields.DetailsEmployeeIdParam] = employeeId,
+            [LeaveFields.DetailsSubtyParam] = subty,
+        }, token: null);
 
     async Task<IReadOnlyList<LeaveRecord>> PostAsync(string operation, object payload, string? token)
     {
@@ -110,6 +119,12 @@ public class LeaveQuotaService
                 throw new LeaveServiceException(
                     $"The leave service has no '{operation}' method yet. Ask the service owners to add it, " +
                     "or clear AppConfig.LeaveServiceScope to use the employee number instead.");
+
+            // ASMX answers this when a parameter name doesn't match
+            if (body.Contains("missing value for parameter", StringComparison.OrdinalIgnoreCase))
+                throw new LeaveServiceException(
+                    $"'{operation}' expects different parameter names. Check them on its ?op= page " +
+                    "and set them in Services/LeaveFields.cs.");
 
             if (!response.IsSuccessStatusCode)
                 throw new LeaveServiceException($"The leave service returned an error ({(int)response.StatusCode}).");

@@ -22,6 +22,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<EmployeeIdService>();
         builder.Services.AddTransient<WelcomePage>();
         builder.Services.AddTransient<LeaveQuotaPage>();
+        builder.Services.AddTransient<LeaveDetailsPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();
