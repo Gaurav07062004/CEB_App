@@ -71,6 +71,8 @@
     <x:String x:Key="BackButtonText">‹  Back</x:String>
     <x:String x:Key="LeaveTakenTitle">Dates taken</x:String>
     <x:String x:Key="AvailableHeading">Available</x:String>
+    <x:String x:Key="YearFilterLabel">Year</x:String>
+    <x:String x:Key="AllYearsText">All years</x:String>
     <x:String x:Key="OtherDetailsTitle">Other details</x:String>
 
     <!-- ========== 4. Styles used by the pages ========== -->
@@ -252,6 +254,15 @@
         <Setter Property="FontFamily" Value="OpenSansSemibold" />
         <Setter Property="FontSize" Value="{StaticResource SmallFontSize}" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BrandPrimary}, Dark={StaticResource BrandPrimaryDark}}" />
+    </Style>
+
+    <!-- Year filter on the leave details page -->
+    <Style x:Key="YearPickerStyle" TargetType="Picker">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BrandPrimary}, Dark={StaticResource BrandPrimaryDark}}" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+        <Setter Property="MinimumWidthRequest" Value="140" />
     </Style>
 
     <!-- Google Maps frame: rounded border around the map -->

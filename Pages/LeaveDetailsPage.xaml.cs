@@ -11,6 +11,12 @@ public partial class LeaveDetailsPage : ContentPage, IQueryAttributable
     LeaveCategory? _category;
     string _employeeId = "";
     bool _loaded;
+    IReadOnlyList<LeaveTaken> _allLeaves = [];
+
+    // Text of the first entry in the year list (from AppTheme.xaml)
+    static string AllYearsText =>
+        Application.Current?.Resources.TryGetValue("AllYearsText", out var v) == true && v is string s
+            ? s : "All years";
 
     public LeaveDetailsPage(LeaveQuotaService leaves)
     {
@@ -71,12 +77,9 @@ public partial class LeaveDetailsPage : ContentPage, IQueryAttributable
                 return;
             }
 
-            var days = LeaveDetails.TotalDays(leaves);
-            CountLabel.Text = leaves.Count == 1 ? "1 leave" : $"{leaves.Count} leaves";
-            if (days > 0) CountLabel.Text += $" · {days} {LeaveFields.Unit} in total";
-            CountLabel.IsVisible = true;
-
-            BindableLayout.SetItemsSource(LeaveList, leaves);
+            _allLeaves = leaves;
+            FillYears(leaves);
+            ShowLeaves(leaves);
         }
         catch (LeaveServiceException ex)
         {
@@ -86,6 +89,45 @@ public partial class LeaveDetailsPage : ContentPage, IQueryAttributable
         {
             Busy.IsVisible = Busy.IsRunning = false;
         }
+    }
+
+    // Years that have leave, newest first, after "All years"
+    void FillYears(IReadOnlyList<LeaveTaken> leaves)
+    {
+        var years = leaves.Where(l => l.Start is not null)
+                          .Select(l => l.Start!.Value.Year)
+                          .Distinct()
+                          .OrderByDescending(y => y)
+                          .Select(y => y.ToString());
+
+        YearPicker.ItemsSource = new[] { AllYearsText }.Concat(years).ToList();
+        YearPicker.SelectedIndex = 0;            // All years
+        YearFilter.IsVisible = true;
+    }
+
+    void OnYearChanged(object? sender, EventArgs e)
+    {
+        if (YearPicker.SelectedIndex <= 0 || YearPicker.SelectedItem is not string text
+            || !int.TryParse(text, out var year))
+        {
+            ShowLeaves(_allLeaves);
+            return;
+        }
+
+        // A leave counts for a year if it starts in that year
+        ShowLeaves(_allLeaves.Where(l => l.Start?.Year == year).ToList());
+    }
+
+    void ShowLeaves(IReadOnlyList<LeaveTaken> leaves)
+    {
+        var days = LeaveDetails.TotalDays(leaves);
+        CountLabel.Text = leaves.Count == 1 ? "1 leave" : $"{leaves.Count} leaves";
+        if (days > 0) CountLabel.Text += $" · {days} {LeaveFields.Unit} in total";
+        CountLabel.IsVisible = true;
+
+        EmptyLabel.IsVisible = leaves.Count == 0;
+        EmptyLabel.Text = "No leave taken in this year.";
+        BindableLayout.SetItemsSource(LeaveList, leaves);
     }
 
     static void ShowMessage(Label label, string text)

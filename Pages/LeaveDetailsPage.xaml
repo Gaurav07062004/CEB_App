@@ -47,6 +47,17 @@
             </Border>
 
             <Label Text="{StaticResource LeaveTakenTitle}" Style="{StaticResource SectionTitle}" />
+
+            <!-- Filter by year (only the years that have leave are listed) -->
+            <Grid x:Name="YearFilter" ColumnDefinitions="Auto,*" ColumnSpacing="12" IsVisible="False">
+                <Label Text="{StaticResource YearFilterLabel}" Style="{StaticResource MutedText}" VerticalOptions="Center" />
+                <Picker
+                    x:Name="YearPicker"
+                    Grid.Column="1"
+                    Style="{StaticResource YearPickerStyle}"
+                    SelectedIndexChanged="OnYearChanged" />
+            </Grid>
+
             <Label x:Name="CountLabel" Style="{StaticResource MutedText}" IsVisible="False" />
 
             <ActivityIndicator x:Name="Busy" Style="{StaticResource Spinner}" IsVisible="False" />
