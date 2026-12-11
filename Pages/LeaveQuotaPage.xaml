@@ -34,7 +34,7 @@
                     VerticalOptions="Center"
                     Clicked="OnSignOutClicked" />
                  <Button
-                    Grid.Column="2"
+                    Grid.Column="3"
                     Text="{StaticResource SigninLazerFiche}"
                     Style="{StaticResource SecondaryButton}"
                     VerticalOptions="Center"
