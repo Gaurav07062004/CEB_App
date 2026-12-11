@@ -14,5 +14,9 @@
     <string>public.app-category.business</string>
     <key>XSAppIconAssets</key>
     <string>Assets.xcassets/appicon.appiconset</string>
+
+    <!-- Message shown when asking for location ("Show my location" on the map) -->
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>MyEmploylog shows your location on the map when you tap Show my location.</string>
 </dict>
 </plist>

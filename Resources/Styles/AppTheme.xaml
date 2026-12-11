@@ -68,6 +68,8 @@
     <x:String x:Key="AvailableLabel">available</x:String>
     <x:String x:Key="LeaveCategoriesTitle">By leave type</x:String>
     <x:String x:Key="MapTitle">Location</x:String>
+    <x:String x:Key="ShowMyLocationText">📍  Show my location</x:String>
+    <x:String x:Key="StopLocationText">Stop live location</x:String>
     <x:String x:Key="BackButtonText">‹  Back</x:String>
     <x:String x:Key="LeaveTakenTitle">Dates taken</x:String>
     <x:String x:Key="AvailableHeading">Available</x:String>

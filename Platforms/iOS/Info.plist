@@ -46,5 +46,9 @@
         <string>msauthv2</string>
         <string>msauthv3</string>
     </array>
+
+    <!-- Message shown when asking for location ("Show my location" on the map) -->
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>MyEmploylog shows your location on the map when you tap Show my location.</string>
 </dict>
 </plist>

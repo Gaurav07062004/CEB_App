@@ -18,5 +18,20 @@
                 HeightRequest="{StaticResource MapFrameHeight}"
                 WidthRequest="{StaticResource MapFrameWidth}" />
         </Border>
+
+        <!-- Live location: asks permission, pins you, follows you while you move -->
+        <HorizontalStackLayout Spacing="12">
+            <Button
+                x:Name="LocateButton"
+                Text="{StaticResource ShowMyLocationText}"
+                Style="{StaticResource SecondaryButton}"
+                Clicked="OnLocateClicked" />
+            <ActivityIndicator
+                x:Name="LocateBusy"
+                Style="{StaticResource Spinner}"
+                HeightRequest="20"
+                IsVisible="False" />
+        </HorizontalStackLayout>
+        <Label x:Name="LocationStatus" Style="{StaticResource MutedText}" IsVisible="False" />
     </VerticalStackLayout>
 </ContentView>
