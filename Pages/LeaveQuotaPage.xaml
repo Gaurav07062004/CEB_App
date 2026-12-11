@@ -17,23 +17,23 @@
             Style="{StaticResource ContentStack}"
             Padding="{StaticResource PagePadding}">
 
-            <!-- Top bar -->
-            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                <Label Text="{StaticResource LeavesTitle}" Style="{StaticResource TitleText}" VerticalOptions="Center" />
+            <!-- Top bar: title, then the buttons on their own row (fits phones) -->
+            <Label Text="{StaticResource LeavesTitle}" Style="{StaticResource TitleText}" />
+            <HorizontalStackLayout Spacing="8">
                 <Button
                     x:Name="RefreshButton"
-                    Grid.Column="1"
                     Text="{StaticResource RefreshButtonText}"
                     Style="{StaticResource SecondaryButton}"
-                    VerticalOptions="Center"
                     Clicked="OnLoadClicked" />
                 <Button
-                    Grid.Column="2"
+                    Text="{StaticResource SigninLazerFiche}"
+                    Style="{StaticResource SecondaryButton}"
+                    Clicked="OnSigninLazerFicheClicked" />
+                <Button
                     Text="{StaticResource SignOutButtonText}"
                     Style="{StaticResource SecondaryButton}"
-                    VerticalOptions="Center"
                     Clicked="OnSignOutClicked" />
-            </Grid>
+            </HorizontalStackLayout>
 
             <!-- Status -->
             <ActivityIndicator x:Name="Busy" Style="{StaticResource Spinner}" IsVisible="False" />

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Laserfiche forms shown inside the app. Look: Resources/Styles/AppTheme.xaml -->
+<ContentPage
+    x:Class="MyEmploylog.Pages.LazerFichePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Style="{StaticResource PageStyle}"
+    Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,*" Padding="12,8">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <Button
+                Text="{StaticResource BackButtonText}"
+                Style="{StaticResource SecondaryButton}"
+                Clicked="OnBackClicked" />
+            <ActivityIndicator
+                x:Name="Busy"
+                Grid.Column="1"
+                Style="{StaticResource Spinner}"
+                HorizontalOptions="Start"
+                HeightRequest="24"
+                IsRunning="True" />
+        </Grid>
+
+        <WebView
+            x:Name="LazerFicheWebView"
+            Grid.Row="1"
+            Margin="0,8,0,0"
+            Navigating="OnNavigating"
+            Navigated="OnNavigated" />
+    </Grid>
+</ContentPage>

@@ -11,6 +11,6 @@ public static class AppConfig
     public const string LeaveServiceScope = "";
     public const string EmployeeIdField = "";
     public const string MapsApiKey = "";
-    public const string MapLocation = "Central Electricity Board, Curepipe, Mauritius";
+    public const string MapLocation = "";
     public const int MapZoom = 15;        
 }

@@ -1,9 +1,5 @@
 namespace MyEmploylog.Views;
 
-/// <summary>
-/// Shows a Google Maps frame for AppConfig.MapLocation.
-/// With AppConfig.MapsApiKey set it uses the Maps Embed API; otherwise a basic embed with no key.
-/// </summary>
 public partial class MapFrameView : ContentView
 {
     // Live location settings
