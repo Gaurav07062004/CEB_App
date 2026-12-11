@@ -59,6 +59,7 @@
     <x:String x:Key="SignInSubtitle">Sign in with your CEB Microsoft account to continue.</x:String>
     <x:String x:Key="SignInButtonText">Sign in with Microsoft</x:String>
     <x:String x:Key="SignOutButtonText">Sign out</x:String>
+    <x:String x:Key="SigninLazerFiche">Laserfiche</x:String>
     <x:String x:Key="LeavesTitle">My leave quota</x:String>
     <x:String x:Key="RefreshButtonText">Refresh</x:String>
     <x:String x:Key="LeavesEmptyText">No leave quota found.</x:String>

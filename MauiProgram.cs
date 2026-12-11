@@ -23,7 +23,6 @@ public static class MauiProgram
         builder.Services.AddTransient<WelcomePage>();
         builder.Services.AddTransient<LeaveQuotaPage>();
         builder.Services.AddTransient<LeaveDetailsPage>();
-        builder.Services.AddTransient<LazerFichePage>();
 
 #if DEBUG
         builder.Logging.AddDebug();

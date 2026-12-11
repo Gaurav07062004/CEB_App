@@ -94,7 +94,7 @@ public partial class LeaveQuotaPage : ContentPage
         await Shell.Current.GoToAsync("//welcome");
     }
   
-    async void OnSigninLazerFicheClicked(object sender, EventArgs e)
+    async void OnSigninLazerFicheClicked(object? sender, EventArgs e)
     {
         await Navigation.PushAsync(new LazerFichePage("https://ceblfweb.ceb.mu/forms"));
     }
