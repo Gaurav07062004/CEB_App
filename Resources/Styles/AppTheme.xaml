@@ -72,6 +72,11 @@
     <x:String x:Key="ShowMyLocationText">📍  Show my location</x:String>
     <x:String x:Key="StopLocationText">Stop live location</x:String>
     <x:String x:Key="OpenInMapsText">Open in Maps</x:String>
+    <x:String x:Key="SearchPlacePlaceholder">Search a place to pin…</x:String>
+    <x:String x:Key="SearchButtonText">Search</x:String>
+    <x:String x:Key="MapHintText">Tap the map to drop a pin · tap a pin to remove it</x:String>
+    <x:String x:Key="PinsTitleText">My pins</x:String>
+    <x:String x:Key="ShowPinText">Show</x:String>
     <x:String x:Key="BackButtonText">‹  Back</x:String>
     <x:String x:Key="LeaveTakenTitle">Dates taken</x:String>
     <x:String x:Key="AvailableHeading">Available</x:String>

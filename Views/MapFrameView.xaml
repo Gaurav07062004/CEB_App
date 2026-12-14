@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    MapFrameView.xaml: the map frame (Google Maps; live location on OpenStreetMap).
-    SIZE of the frame: MapFrameHeight / MapFrameWidth in Resources/Styles/AppTheme.xaml.
-    WHAT it shows (place, zoom, key): AppConfig.cs (MapLocation, MapZoom, MapsApiKey).
+    MapFrameView.xaml: the map at the bottom of the leave page.
+    Interactive OpenStreetMap: tap to drop pins, search a place, live location.
+    SIZE of the map: MapFrameHeight / MapFrameWidth in Resources/Styles/AppTheme.xaml.
+    Starting place: AppConfig.MapLocation and AppConfig.MapZoom.
 -->
 <ContentView
     x:Class="MyEmploylog.Views.MapFrameView"
@@ -12,14 +13,30 @@
     <VerticalStackLayout Spacing="12">
         <Label Text="{StaticResource MapTitle}" Style="{StaticResource SectionTitle}" />
 
+        <!-- Search a place to pin -->
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Entry
+                x:Name="SearchEntry"
+                Style="{StaticResource InputField}"
+                Placeholder="{StaticResource SearchPlacePlaceholder}"
+                ReturnType="Search"
+                Completed="OnSearchClicked" />
+            <Button
+                Grid.Column="1"
+                Text="{StaticResource SearchButtonText}"
+                Style="{StaticResource SecondaryButton}"
+                Clicked="OnSearchClicked" />
+        </Grid>
+
         <Border x:Name="Frame" Style="{StaticResource MapFrame}">
             <WebView
                 x:Name="Map"
                 HeightRequest="{StaticResource MapFrameHeight}"
                 WidthRequest="{StaticResource MapFrameWidth}" />
         </Border>
+        <Label Text="{StaticResource MapHintText}" Style="{StaticResource MutedText}" />
 
-        <!-- Live location: asks permission, pins you, follows you while you move -->
+        <!-- Live location -->
         <HorizontalStackLayout Spacing="12">
             <Button
                 x:Name="LocateButton"
@@ -39,5 +56,9 @@
                 IsVisible="False" />
         </HorizontalStackLayout>
         <Label x:Name="LocationStatus" Style="{StaticResource MutedText}" IsVisible="False" />
+
+        <!-- The user's pins (rows built in code) -->
+        <Label x:Name="PinsTitle" Text="{StaticResource PinsTitleText}" Style="{StaticResource SectionTitle}" IsVisible="False" />
+        <VerticalStackLayout x:Name="PinsList" Spacing="8" />
     </VerticalStackLayout>
 </ContentView>
