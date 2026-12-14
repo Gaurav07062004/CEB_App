@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    MapFrameView.xaml: the Google Maps frame.
+    MapFrameView.xaml: the map frame (Google Maps; live location on OpenStreetMap).
     SIZE of the frame: MapFrameHeight / MapFrameWidth in Resources/Styles/AppTheme.xaml.
     WHAT it shows (place, zoom, key): AppConfig.cs (MapLocation, MapZoom, MapsApiKey).
 -->
@@ -26,6 +26,12 @@
                 Text="{StaticResource ShowMyLocationText}"
                 Style="{StaticResource SecondaryButton}"
                 Clicked="OnLocateClicked" />
+            <Button
+                x:Name="OpenInMapsButton"
+                Text="{StaticResource OpenInMapsText}"
+                Style="{StaticResource SecondaryButton}"
+                IsVisible="False"
+                Clicked="OnOpenInMapsClicked" />
             <ActivityIndicator
                 x:Name="LocateBusy"
                 Style="{StaticResource Spinner}"

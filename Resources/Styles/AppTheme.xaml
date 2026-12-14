@@ -71,11 +71,10 @@
     <x:String x:Key="MapTitle">Location</x:String>
     <x:String x:Key="ShowMyLocationText">📍  Show my location</x:String>
     <x:String x:Key="StopLocationText">Stop live location</x:String>
+    <x:String x:Key="OpenInMapsText">Open in Maps</x:String>
     <x:String x:Key="BackButtonText">‹  Back</x:String>
     <x:String x:Key="LeaveTakenTitle">Dates taken</x:String>
     <x:String x:Key="AvailableHeading">Available</x:String>
-    <x:String x:Key="YearFilterLabel">Year</x:String>
-    <x:String x:Key="AllYearsText">All years</x:String>
     <x:String x:Key="OtherDetailsTitle">Other details</x:String>
 
     <!-- ========== 4. Styles used by the pages ========== -->
@@ -259,13 +258,49 @@
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BrandPrimary}, Dark={StaticResource BrandPrimaryDark}}" />
     </Style>
 
-    <!-- Year filter on the leave details page -->
-    <Style x:Key="YearPickerStyle" TargetType="Picker">
+    <!-- Year calendar on the leave details page -->
+    <Style x:Key="YearNavButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="HeightRequest" Value="40" />
+    </Style>
+    <Style x:Key="YearTitle" TargetType="Label" BasedOn="{StaticResource SubtitleText}">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- One tile per year -->
+    <Style x:Key="YearChip" TargetType="Border">
+        <Setter Property="WidthRequest" Value="96" />
+        <Setter Property="Margin" Value="0,0,8,8" />
+        <Setter Property="Padding" Value="8,10" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource CardBorderLight}, Dark={StaticResource CardBorderDark}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PageBackgroundLight}, Dark={StaticResource PageBackgroundDark}}" />
+    </Style>
+    <Style x:Key="YearChipSelected" TargetType="Border" BasedOn="{StaticResource YearChip}">
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BrandPrimary}, Dark={StaticResource BrandPrimaryDark}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BrandPrimary}, Dark={StaticResource BrandPrimaryDark}}" />
+    </Style>
+    <Style x:Key="YearChipText" TargetType="Label">
         <Setter Property="FontFamily" Value="OpenSansSemibold" />
-        <Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource BrandPrimary}, Dark={StaticResource BrandPrimaryDark}}" />
-        <Setter Property="HorizontalOptions" Value="Start" />
-        <Setter Property="MinimumWidthRequest" Value="140" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+    </Style>
+    <Style x:Key="YearChipTextSelected" TargetType="Label" BasedOn="{StaticResource YearChipText}">
+        <Setter Property="TextColor" Value="{StaticResource OnBrand}" />
+    </Style>
+    <Style x:Key="YearChipCount" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource MutedTextLight}, Dark={StaticResource MutedTextDark}}" />
+    </Style>
+    <Style x:Key="YearChipCountSelected" TargetType="Label" BasedOn="{StaticResource YearChipCount}">
+        <Setter Property="TextColor" Value="{StaticResource OnHeroMuted}" />
     </Style>
 
     <!-- Google Maps frame: rounded border around the map -->

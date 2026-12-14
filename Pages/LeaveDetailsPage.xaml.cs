@@ -12,11 +12,8 @@ public partial class LeaveDetailsPage : ContentPage, IQueryAttributable
     string _employeeId = "";
     bool _loaded;
     IReadOnlyList<LeaveTaken> _allLeaves = [];
-
-    // Text of the first entry in the year list (from AppTheme.xaml)
-    static string AllYearsText =>
-        Application.Current?.Resources.TryGetValue("AllYearsText", out var v) == true && v is string s
-            ? s : "All years";
+    List<int> _years = [];
+    int _selectedYear;
 
     public LeaveDetailsPage(LeaveQuotaService leaves)
     {
@@ -69,17 +66,8 @@ public partial class LeaveDetailsPage : ContentPage, IQueryAttributable
         try
         {
             var rows = await _leaves.GetLeavesBySubtyAsync(_employeeId, category.Subty!);
-            var leaves = LeaveDetails.Build(rows);
-
-            if (leaves.Count == 0)
-            {
-                ShowMessage(EmptyLabel, "No leave taken for this quota yet.");
-                return;
-            }
-
-            _allLeaves = leaves;
-            FillYears(leaves);
-            ShowLeaves(leaves);
+            _allLeaves = LeaveDetails.Build(rows);
+            FillYears(_allLeaves);
         }
         catch (LeaveServiceException ex)
         {
@@ -91,32 +79,71 @@ public partial class LeaveDetailsPage : ContentPage, IQueryAttributable
         }
     }
 
-    // Years that have leave, newest first, after "All years"
+    // ---------- Year calendar ----------
+
+    // Years from the first year with leave up to this year (or later if leave is planned),
+    // so a new year appears by itself on 1 January. Starts on the current year.
     void FillYears(IReadOnlyList<LeaveTaken> leaves)
     {
-        var years = leaves.Where(l => l.Start is not null)
-                          .Select(l => l.Start!.Value.Year)
-                          .Distinct()
-                          .OrderByDescending(y => y)
-                          .Select(y => y.ToString());
+        var thisYear = DateTime.Today.Year;
+        var leaveYears = leaves.Where(l => l.Start is not null).Select(l => l.Start!.Value.Year).ToList();
 
-        YearPicker.ItemsSource = new[] { AllYearsText }.Concat(years).ToList();
-        YearPicker.SelectedIndex = 0;            // All years
+        var first = Math.Min(thisYear, leaveYears.DefaultIfEmpty(thisYear).Min());
+        var last = Math.Max(thisYear, leaveYears.DefaultIfEmpty(thisYear).Max());
+        _years = Enumerable.Range(first, last - first + 1).ToList();
+
         YearFilter.IsVisible = true;
+        SelectYear(thisYear);
     }
 
-    void OnYearChanged(object? sender, EventArgs e)
+    void SelectYear(int year)
     {
-        if (YearPicker.SelectedIndex <= 0 || YearPicker.SelectedItem is not string text
-            || !int.TryParse(text, out var year))
-        {
-            ShowLeaves(_allLeaves);
-            return;
-        }
+        _selectedYear = year;
+        YearTitle.Text = year.ToString();
+        PrevYearButton.IsEnabled = year > _years.First();
+        NextYearButton.IsEnabled = year < _years.Last();
+        BuildYearGrid();
 
-        // A leave counts for a year if it starts in that year
+        // Only the leaves that start in the selected year
         ShowLeaves(_allLeaves.Where(l => l.Start?.Year == year).ToList());
     }
+
+    void OnPrevYear(object? sender, EventArgs e) => SelectYear(_selectedYear - 1);
+    void OnNextYear(object? sender, EventArgs e) => SelectYear(_selectedYear + 1);
+
+    // One tile per year, newest first; selected year highlighted (styles in AppTheme.xaml)
+    void BuildYearGrid()
+    {
+        YearGrid.Children.Clear();
+        foreach (var year in Enumerable.Reverse(_years))
+        {
+            var selected = year == _selectedYear;
+            var count = _allLeaves.Count(l => l.Start?.Year == year);
+
+            var tile = new Border { Style = Res<Style>(selected ? "YearChipSelected" : "YearChip") };
+            tile.Content = new VerticalStackLayout
+            {
+                Spacing = 2,
+                Children =
+                {
+                    new Label { Text = year.ToString(), Style = Res<Style>(selected ? "YearChipTextSelected" : "YearChipText") },
+                    new Label
+                    {
+                        Text = count == 0 ? "–" : count == 1 ? "1 leave" : $"{count} leaves",
+                        Style = Res<Style>(selected ? "YearChipCountSelected" : "YearChipCount"),
+                    },
+                },
+            };
+
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += (_, _) => SelectYear(year);
+            tile.GestureRecognizers.Add(tap);
+            YearGrid.Children.Add(tile);
+        }
+    }
+
+    static T? Res<T>(string key) where T : class =>
+        Application.Current?.Resources.TryGetValue(key, out var v) == true ? v as T : null;
 
     void ShowLeaves(IReadOnlyList<LeaveTaken> leaves)
     {
@@ -125,8 +152,10 @@ public partial class LeaveDetailsPage : ContentPage, IQueryAttributable
         if (days > 0) CountLabel.Text += $" · {days} {LeaveFields.Unit} in total";
         CountLabel.IsVisible = true;
 
+        CountLabel.IsVisible = leaves.Count > 0;
+
         EmptyLabel.IsVisible = leaves.Count == 0;
-        EmptyLabel.Text = "No leave taken in this year.";
+        EmptyLabel.Text = $"No leave taken in {_selectedYear}.";
         BindableLayout.SetItemsSource(LeaveList, leaves);
     }
 

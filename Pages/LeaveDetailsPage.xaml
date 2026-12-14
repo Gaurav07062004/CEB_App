@@ -48,15 +48,17 @@
 
             <Label Text="{StaticResource LeaveTakenTitle}" Style="{StaticResource SectionTitle}" />
 
-            <!-- Filter by year (only the years that have leave are listed) -->
-            <Grid x:Name="YearFilter" ColumnDefinitions="Auto,*" ColumnSpacing="12" IsVisible="False">
-                <Label Text="{StaticResource YearFilterLabel}" Style="{StaticResource MutedText}" VerticalOptions="Center" />
-                <Picker
-                    x:Name="YearPicker"
-                    Grid.Column="1"
-                    Style="{StaticResource YearPickerStyle}"
-                    SelectedIndexChanged="OnYearChanged" />
-            </Grid>
+            <!-- Year calendar: ‹ 2026 › plus a grid of years (built from the data and today's year) -->
+            <Border x:Name="YearFilter" Style="{StaticResource Card}" IsVisible="False">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Button x:Name="PrevYearButton" Text="‹" Style="{StaticResource YearNavButton}" Clicked="OnPrevYear" />
+                        <Label x:Name="YearTitle" Grid.Column="1" Style="{StaticResource YearTitle}" />
+                        <Button x:Name="NextYearButton" Grid.Column="2" Text="›" Style="{StaticResource YearNavButton}" Clicked="OnNextYear" />
+                    </Grid>
+                    <FlexLayout x:Name="YearGrid" Wrap="Wrap" JustifyContent="Start" />
+                </VerticalStackLayout>
+            </Border>
 
             <Label x:Name="CountLabel" Style="{StaticResource MutedText}" IsVisible="False" />
 
