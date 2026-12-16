@@ -18,6 +18,15 @@ namespace MyEmploylog.Views;
 /// </summary>
 public partial class MapFrameView : ContentView
 {
+    // ---- Map tiles ----
+    // OpenStreetMap's tile servers require apps to identify themselves (User-Agent naming the app),
+    // otherwise tiles show "Access blocked ... tile usage policy". AppUserAgent does that.
+    // To use another provider later, change TileUrl / TileAttribution only, e.g. CARTO (free key):
+    //   "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=YOUR_KEY"
+    const string TileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+    const string TileAttribution = "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors";
+    const string AppUserAgent = "MyEmploylog/1.0 (mu.ceb.myemploylog; CEB staff app)";
+
     // ---- Settings ----
     const string Scheme = "myemploylog://";
     const int PinZoom = 16;                            // zoom when showing a pin / search result
@@ -41,6 +50,9 @@ public partial class MapFrameView : ContentView
         // Fixed width (MapFrameWidth > 0): centre the frame; otherwise it fills the page width
         if (Map.WidthRequest > 0)
             Frame.HorizontalOptions = LayoutOptions.Center;
+
+        // Identify the app to the tile server (required by OpenStreetMap's tile usage policy)
+        Map.UserAgent = AppUserAgent;
 
         Map.Navigating += OnMapNavigating;
         Map.Navigated += OnMapLoaded;
@@ -398,8 +410,10 @@ public partial class MapFrameView : ContentView
               <div id="map"></div>
               <script>
                 var map = L.map('map').setView([{{Num(DefaultLat)}}, {{Num(DefaultLng)}}], {{DefaultZoom}});
-                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                  maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+                L.tileLayer('{{TileUrl}}', {
+                  maxZoom: 19,
+                  attribution: '{{TileAttribution}}',
+                  referrerPolicy: 'strict-origin-when-cross-origin'
                 }).addTo(map);
 
                 function send(url) { window.location.href = url; }
